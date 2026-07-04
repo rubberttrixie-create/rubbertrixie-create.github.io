@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th"> <!-- คือการกำหนด "ภาษาหลักของหน้าเว็บ" ให้กับ tag <html> ซึ่งเป็น tag ที่ครอบทุกอย่างในหน้าเว็บไว้ทั้งหมด-->
+<head>
+<meta charset="UTF-8"> <!--คือ tag ที่บอกเบราว์เซอร์ว่า "ไฟล์ HTML นี้เข้ารหัสตัวอักษรแบบไหน" เพื่อให้เบราว์เซอร์แปลรหัสตัวอักษรในไฟล์ออกมาแสดงผลได้ถูกต้อง-->
+<title>Book Flight</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+<style>
+ /** คือ "ทุก element ในหน้านี้" ใช้ตั้งค่าพื้นฐานให้ทั้งหน้าพร้อมกันทีเดียว*/
+*{
+  box-sizing:border-box; /*ทำให้ขนาดกล่องไม่บวมเพิ่มเวลาใส่ padding/border*/
+  font-family:Arial,sans-serif; /*กำหนดฟอนต์ทั้งหน้า*/
+}
+/*สีพื้นหลัง และจัดการ์ดให้อยู่กลางจอ*/
+body{
+  display:flex; /*เปลี่ยนโหมดการจัดวางของ body ให้เป็นแบบ "flexbox"*/
+  justify-content:center; /*เมื่อเป็น flex แล้ว คำสั่งนี้จะดันสิ่งที่อยู่ข้างในให้มาอยู่ "กึ่งกลางแนวนอน" ของหน้าจอ
+(นี่คือเหตุผลที่การ์ดฟอร์มลอยอยู่ตรงกลาง)*/
+  align-items:center; /*จัดกลางแนวตั้ง*/
+  min-height:100vh; /*แต่ถ้าไม่มี min-height: 100vh body จะสูงแค่เท่าเนื้อหา ทำให้ align-items ไม่มีพื้นที่ให้จัดกลาง*/
+  padding:40px; /*เว้นระยะห่างจากขอบจอเข้ามา 40px ทุกด้าน*/
+  background: #f0f0f0; /*สีพื้นหลังเทาอ่อนๆ (ค่าสีเขียนแบบ hex code)*/
+}
+/*กล่องใหญ่ที่ครอบทุกอย่าง ความกว้าง ขอบ มุมโค้ง เงา
+ครอบทุกอย่าง*/
+.card{
+  width:420px; /*กำหนดความกว้างคงที่ 420 พิกเซล*/
+  border: 1px solid #ddd; /*เส้นขอบหนา 1px เป็นเส้นทึบ สีเทาอ่อน (#ddd)*/
+  border-radius: 6px; /*ทำให้มุมกล่องโค้งมน ยิ่งค่าสูงยิ่งโค้งมาก*/
+  overflow:hidden;/*ถ้ามีอะไรล้นออกจากกล่อง (เช่นแถบ tab สีดำที่มีมุมเหลี่ยม) ให้ตัดทิ้งตามขอบโค้งของกล่อง ทำให้มุมบนของแถบ tab
+โค้งตามกล่องด้วย*/
+  background:#fff; /*สีพื้นหลังขาว*/
+  box-shadow:0 2px 6px rgba(0,0,0,0.1);/*เงาให้กล่องดูลอยขึ้นมา ค่า 4 ตัวคือ (เลื่อนแนวนอน, เลื่อนแนวตั้ง, ความฟุ้งของเงา, สีเงา) ส่วน rgba(0,0,0,0.1)
+คือสีดำแบบโปร่งใส 10%*/
+}
+/*แถบปุ่มด้านบน สีพื้นหลัง การเรียงปุ่ม Book Flight แถบบนสุด*/
+.tabs{
+  display:flex; /*สั่งให้ลูกๆ ข้างใน (div ของแต่ละแท็บ) เรียงตัวเป็นแถวแนวนอน*/
+  background:#2596be;
+}
+.tabs button{
+  flex:1; /*บอกว่าให้แท็บนี้ "ขยายเท่าๆ กัน" กับแท็บอื่น เพราะมี 4 แท็บ แต่ละแท็บจะกินพื้นที่ 1/4 เท่ากันหมด*/
+  padding:14px 0; /*เว้นระยะบน-ล่าง 14px ซ้าย-ขวา 0px (เขียนค่าคู่แบบนี้คือ บน/ล่าง ซ้าย/ขวา)*/
+  text-align:center; /*จัดข้อความให้อยู่กึ่งกลางแนวนอนภายในแท็บ*/
+  color:#fff; /*สีตัวอักษรขาว*/
+  font-size: 14px; /*ขนาดตัวอักษร*/
+  cursor:pointer; /*เปลี่ยนเมาส์ให้เป็นรูปมือเวลาชี้ บอกผู้ใช้ว่า "กดได้นะ"*/
+  border:none; /*เอากรอบออก ไม่มีกรอบ*/
+  background:none; /*ให้โปร่งใส เห็นสีฟ้าของ .tabs ทะลุออกมาแทน*/
+}
+/*ส่วนเนื้อหาฟอร์มทั้งหมด ต้องการแค่ padding เพื่อให้เนื้อหาไม่ชิดขอบกล่องเกินไป*/
+.form-body{
+  padding:25px 20px; /* บน-ล่าง 25px ซ้าย-ขวา 20px (ใกล้เคียงภาพกว่า) */
+}
+/*.row คือกล่องที่ใช้ครอบ field ที่อยากให้อยู่บรรทัดเดียวกัน เช่น "Flying from" กับ "To"*/
+.row{
+  display:flex; /*เรียง field ข้างในเป็นแถวแนวนอน*/
+  gap:15px;  /*ระยะห่างระหว่าง field แต่ละอันในแถวนั้น (เป็นคำสั่งสมัยใหม่ที่สะดวกมาก ไม่ต้องตั้ง margin เองทีละอัน)*/
+  margin-bottom: 18px; /*เว้นระยะห่างจากแถวถัดไปด้านล่าง 18px*/
+}
+/*แต่ละช่องกรอกข้อมูล (1 field = 1 label + 1 input/select) ต้องการแค่บรรทัดเดียวครับ ลองนึกดูว่า field แต่ละอันในแถวเดียวกันควรกว้างยังไง*/
+.field{
+  flex:1; /*field คือ div ที่ครอบ label + input หนึ่งชุด flex: 1 บอกว่าให้แต่ละ field ในแถวกว้างเท่ากัน*/
+}
+/*แต่งข้อความ label เช่น "Flying from", "Departing"*/
+.field label{
+  display:block; /*ปกติ <label> เป็น inline (อยู่ติดกับของข้างๆ ในบรรทัดเดียว) คำสั่งนี้บังคับให้มันขึ้นบรรทัดใหม่ของตัวเอง เพื่อให้ input ที่ตามมาอยู่ใต้ label เสมอ*/
+  font-weight:bold; /*ตัวหนา*/
+  font-size:13px;/*ขนาดเล็กกว่าปกตินิดหน่อย*/
+  margin-bottom:6px; /*เว้นระยะห่างจาก input ด้านล่าง*/
+  color:#333; /*สีเทาเข้มเกือบดำ*/
+}
+/*เครื่องหมาย , แปลว่า "ใช้ style เดียวกันกับทั้งสอง selector" คือ ทั้ง <select> และ <input> ที่อยู่ใน .field จะได้หน้าตาเดียวกัน*/
+.field select,.field input{
+  width:100%; /*กว้างเต็มพื้นที่ของ field ที่ครอบอยู่*/
+  padding:8px 10px;/*เว้นระยะบน-ล่าง เว้นที่ว่างในกล่องก่อนถึงตัวอักษร ทำให้ดูไม่อึดอัด*/
+  border:1px solid #ccc; /*กรอบบางสีเทา*/
+  border-radius:4px;/*มุมโค้งเล็กน้อย*/
+  background:#fafafa; /*สีพื้นหลังเทาอ่อนมากเกือบขาว*/
+  font-size:13px; /*ขนาดและสีตัวอักษรในช่อง*/
+  color:#555;
+}
+.field label.currency{
+  color:#e74c3c;
+}
+/*ปุ่ม SEARCH สีส้ม*/
+.btn-search{
+  width:100%; /*กว้างเต็มความกว้างของฟอร์ม*/
+  background:#e8541e; /*สีส้ม*/
+  font-weight:bold; /*ตัวหนา*/
+  border:none; /*ปุ่ม <button> ปกติมีกรอบเริ่มต้นมาจากเบราว์เซอร์ คำสั่งนี้คือเอากรอบออกให้หมด*/
+  padding:12px; /*เพิ่มความสูงให้ปุ่มดูหนาขึ้น*/
+  color:#fff; /*ตัวอักษรขาว*/
+  border-radius:4px; /*มุมโค้งเล็กน้อย*/
+  letter-spacing:1px; /*เพิ่มระยะห่างระหว่างตัวอักษร ทำให้คำว่า "SEARCH" ดูโปร่งสวยขึ้น*/
+  cursor:pointer; /*เมาส์เป็นรูปมือเวลาชี้*/
+} 
+/*:hover คือ pseudo-class แปลว่า "ตอนที่เมาส์ชี้อยู่บน element นี้" ทำให้สีปุ่มเข้มขึ้นนิดหน่อยตอนเอาเมาส์ไปวาง*/
+.btn-search:hover{
+  background:#d14613;
+}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="tabs">
+  <button type="button"><i class="fa-solid fa-plane"></i>Book Flight</button>
+  <button type="button"><i class="fa-solid fa-calendar-days"></i>Schedule</button>
+  <button type="button"><i class="fa-solid fa-ticket"></i> TicketTicket</button>
+  <button type="button"><i class="fa-solid fa-hotel"></i>Hotel</button>
+</div>
+<form class="form-body">
+  <div class="row">
+  <div class="field">
+  <!--flying from/to-->
+  <label for="from">Flying from</label>
+  <select id="from" name="from">
+  <option>DMK ดอนเมือง</option>
+  <option>HDY หาดใหญ่</option>
+  <option>NST นครศรีธรรมราช</option>
+  <option>BKK สุวรรณภูมิ</option>
+  </select></div>
+  <div class="field">
+  <label for="to">To</label>
+  <select id="to" name="to">
+  <option>เชียงใหม่</option>
+  <option>ขอนแก่น</option>
+  <option>พะเยา</option>
+  <option>โตเกียว ญี่ปุ่น</option>
+  </select></div></div>
+ <!--Departing/Returning-->
+  <div class="row">
+  <div class="field">
+  <label for="departing">Departing</label>
+  <input type="date" id="departing"></div>
+  <div class="field">
+  <label for="returning">Returning</label>
+  <input type="date" id="returning">
+  </div></div>
+<!--Adult/Child/infant/Currency-->
+  <div class="row">
+  <div class="field">
+  <label for="adult">Adult</label>
+  <input type="number" id="adult" name="adult"></div>
+  <div class="field">
+  <label for="child">Child</label>
+  <input type="number" id="child" name="child"></div>
+  <div class="field">
+  <label for="infant">Infant</label>
+  <input type="number" id="infant" name="infant"></div>
+  <div class="field ">
+  <label for="currency"class="currency">Currency</label>
+  <select id="currency" name="currency">
+  <option>THB</option>
+  <option>USD</option>
+  <option>EUR</option>
+  <option>GBP</option>
+  <option>JPY</option>
+  <option>CNY</option>
+  </select>
+  </div></div>
+<!--search-->
+  <button type="submit" class="btn-search">SEARCH</button>
+
+
+</form>
+  
+  
+</div>
+</body>
+</html>
+
